@@ -4,6 +4,7 @@ import com.example.studentapi.dto.StudentRequest;
 import com.example.studentapi.dto.StudentResponse;
 import com.example.studentapi.entity.Course;
 import com.example.studentapi.entity.Student;
+import com.example.studentapi.exception.CourseNotFoundException;
 import com.example.studentapi.exception.StudentNotFoundException;
 import com.example.studentapi.repository.CourseRepository;
 import com.example.studentapi.repository.StudentRepository;
@@ -59,7 +60,7 @@ public class StudentService {
         Student student = studentRepository.findById(studentId)
                 .orElseThrow(() -> new StudentNotFoundException(studentId));
         Course course = courseRepository.findById(courseId)
-                .orElseThrow(() -> new RuntimeException("Course not found with id: " + courseId));
+                .orElseThrow(() -> new CourseNotFoundException(courseId));
         student.getCourses().add(course);
         return toResponse(studentRepository.save(student));
     }
