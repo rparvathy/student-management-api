@@ -1,7 +1,9 @@
 package com.example.studentapi.controller;
 
-import com.example.studentapi.entity.Course;
+import com.example.studentapi.dto.CourseRequest;
+import com.example.studentapi.dto.CourseResponse;
 import com.example.studentapi.service.CourseService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -15,13 +17,12 @@ public class CourseController {
     private CourseService courseService;
 
     @GetMapping
-    public List<Course> getAllCourses() {
+    public List<CourseResponse> getAllCourses() {
         return courseService.getAllCourses();
     }
 
     @PostMapping
-    public Course addCourse(@RequestBody Course course) {
-        return courseService.addCourse(course);
+    public CourseResponse addCourse(@Valid @RequestBody CourseRequest request) {
+        return courseService.addCourse(request);
     }
-
 }
