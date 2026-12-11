@@ -1,5 +1,6 @@
 package com.example.studentapi.service;
 
+import com.example.studentapi.dto.PagedResponse;
 import com.example.studentapi.dto.StudentRequest;
 import com.example.studentapi.dto.StudentResponse;
 import com.example.studentapi.entity.Course;
@@ -9,6 +10,8 @@ import com.example.studentapi.exception.StudentNotFoundException;
 import com.example.studentapi.repository.CourseRepository;
 import com.example.studentapi.repository.StudentRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -23,11 +26,22 @@ public class StudentService {
     @Autowired
     private CourseRepository courseRepository;
 
-    public List<StudentResponse> getAllStudents() {
-        return studentRepository.findAll()
+    public PagedResponse<StudentResponse> getAllStudents(Pageable pageable) {
+        Page<Student> studentPage = studentRepository.findAll(pageable);
+
+        List<StudentResponse> content = studentPage.getContent()
                 .stream()
                 .map(this::toResponse)
                 .collect(Collectors.toList());
+
+        return new PagedResponse<>(
+                content,
+                studentPage.getNumber(),
+                studentPage.getSize(),
+                studentPage.getTotalElements(),
+                studentPage.getTotalPages(),
+                studentPage.isLast()
+        );
     }
 
     public StudentResponse getStudentById(Long id) {

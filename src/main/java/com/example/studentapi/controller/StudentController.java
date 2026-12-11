@@ -1,10 +1,13 @@
 package com.example.studentapi.controller;
 
+import com.example.studentapi.dto.PagedResponse;
 import com.example.studentapi.dto.StudentRequest;
 import com.example.studentapi.dto.StudentResponse;
 import com.example.studentapi.service.StudentService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -17,8 +20,9 @@ public class StudentController {
     private StudentService studentService;
 
     @GetMapping
-    public List<StudentResponse> getAllStudents() {
-        return studentService.getAllStudents();
+    public PagedResponse<StudentResponse> getAllStudents(
+            @PageableDefault(size = 5, sort = "id") Pageable pageable) {
+        return studentService.getAllStudents(pageable);
     }
 
     @GetMapping("/{id}")
