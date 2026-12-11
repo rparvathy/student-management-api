@@ -9,10 +9,12 @@ import com.example.studentapi.exception.CourseNotFoundException;
 import com.example.studentapi.exception.StudentNotFoundException;
 import com.example.studentapi.repository.CourseRepository;
 import com.example.studentapi.repository.StudentRepository;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -26,6 +28,7 @@ public class StudentService {
     @Autowired
     private CourseRepository courseRepository;
 
+    @Transactional(readOnly = true)
     public PagedResponse<StudentResponse> getAllStudents(Pageable pageable) {
         Page<Student> studentPage = studentRepository.findAll(pageable);
 
@@ -44,12 +47,13 @@ public class StudentService {
         );
     }
 
+    @Transactional(readOnly = true)
     public StudentResponse getStudentById(Long id) {
         Student student = studentRepository.findById(id)
                 .orElseThrow(() -> new StudentNotFoundException(id));
         return toResponse(student);
     }
-
+    @Transactional
     public StudentResponse addStudent(StudentRequest request) {
         Student student = new Student();
         student.setName(request.getName());
@@ -57,6 +61,7 @@ public class StudentService {
         return toResponse(studentRepository.save(student));
     }
 
+    @Transactional
     public StudentResponse updateStudent(Long id, StudentRequest request) {
         Student student = studentRepository.findById(id)
                 .orElseThrow(() -> new StudentNotFoundException(id));
@@ -65,11 +70,13 @@ public class StudentService {
         return toResponse(studentRepository.save(student));
     }
 
+    @Transactional
     public String deleteStudent(Long id) {
         studentRepository.deleteById(id);
         return "Student with id " + id + " deleted successfully";
     }
 
+    @Transactional
     public StudentResponse enrollStudentInCourse(Long studentId, Long courseId) {
         Student student = studentRepository.findById(studentId)
                 .orElseThrow(() -> new StudentNotFoundException(studentId));
